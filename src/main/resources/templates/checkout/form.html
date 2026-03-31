@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout</title>
+</head>
+
+<body>
+<div layout:fragment="content" class="container body-content">
+
+    <h2 class="mb-4">Checkout</h2>
+
+    <div th:if="${error}" class="alert alert-danger" role="alert">
+        <p th:text="${error}"></p>
+    </div>
+
+    <div class="row">
+        <!-- Order Summary -->
+        <div class="col-md-4 order-md-2 mb-4">
+            <h4 class="d-flex justify-content-between align-items-center mb-3">
+                <span>Your cart</span>
+                <span class="badge bg-primary rounded-pill" th:text="${totalQuantity}"></span>
+            </h4>
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between lh-condensed" th:each="item : ${cartItems}">
+                    <div>
+                        <h6 class="my-0" th:text="${item.productName}"></h6>
+                        <small class="text-muted" th:text="'Qty: ' + ${item.quantity}"></small>
+                    </div>
+                    <span class="text-muted" th:text="'$' + ${item.totalPrice}"></span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Total (USD)</span>
+                    <strong th:text="'$' + ${cartTotal}"></strong>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Checkout Form -->
+        <div class="col-md-8 order-md-1">
+            <h4 class="mb-3">Billing address</h4>
+            <form th:action="@{/checkout}" method="post" class="needs-validation">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="customerName" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="customerName" name="customerName" 
+                               placeholder="Enter your full name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="customerEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="customerEmail" name="customerEmail" 
+                               placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="customerPhone" class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="customerPhone" name="customerPhone" 
+                           placeholder="Enter your phone number" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="shippingAddress" class="form-label">Address</label>
+                    <textarea class="form-control" id="shippingAddress" name="shippingAddress" 
+                              rows="3" placeholder="Enter your shipping address" required></textarea>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <a th:href="@{/cart}" class="btn btn-secondary w-100">Back to Cart</a>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-primary w-100">Place Order</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

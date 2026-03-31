@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart</title>
+</head>
+
+<body>
+<div layout:fragment="content" class="container body-content">
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h1>Shopping Cart</h1>
+        </div>
+        <div class="col-md-6 text-end" th:if="${cartItems.size() > 0}">
+            <form th:action="@{/cart/clear}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Clear Cart</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${cartItems.isEmpty()}" class="alert alert-info" role="alert">
+        <p>Your cart is empty. <a th:href="@{/products}" class="alert-link">Continue shopping</a></p>
+    </div>
+
+    <div th:if="${!cartItems.isEmpty()}">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="item : ${cartItems}">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img th:src="${item.image}" alt="Product" height="60" width="80" class="me-2">
+                            <div>
+                                <p th:text="${item.productName}" class="mb-0"></p>
+                                <small th:text="${item.categoryName}" class="text-muted"></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="'$' + ${item.price}"></td>
+                    <td>
+                        <form th:action="@{/cart/update/{id}(id=${item.productId})}" method="post" style="display:inline;">
+                            <div class="input-group" style="width: 120px;">
+                                <input type="number" name="quantity" th:value="${item.quantity}" 
+                                       min="1" class="form-control form-control-sm" required>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                            </div>
+                        </form>
+                    </td>
+                    <td th:text="'$' + ${item.totalPrice}"></td>
+                    <td>
+                        <form th:action="@{/cart/remove/{id}(id=${item.productId})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <a th:href="@{/products}" class="btn btn-secondary">Continue Shopping</a>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Order Summary</h5>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Items:</span>
+                            <strong th:text="${totalQuantity}"></strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Subtotal:</span>
+                            <strong th:text="'$' + ${cartTotal}"></strong>
+                        </div>
+                        <hr>
+                        <a th:href="@{/checkout}" class="btn btn-primary w-100 mb-2">
+                            Proceed to Checkout
+                        </a>
+                        <button type="button" class="btn btn-secondary w-100" onclick="window.history.back()">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
